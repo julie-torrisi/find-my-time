@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Find My Time · design tokens · v0.2 (2026-12-14)
+   Find My Time · design tokens · v0.4 (2026-12-14)
    System: JTC · Site v2 (🧬 JTC · Master Components, QAJmUT9rbI4b23iOr51mod)
    Palette: Navy periwinkle (Julie, 12/14). Dark only. Coral retired.
    Paste into the extension. Components read --fmt-* only, never raw values.
@@ -45,7 +45,7 @@
   /* v0.2 (Julie, 12/14): the extension uses the system face. Fully local, nothing to bundle. */
   --fmt-font-ui:          system-ui, -apple-system, "Segoe UI", sans-serif;
   --fmt-numeric:          tabular-nums lining-nums;
-  /* Sizes: SYSTEM GAP G2 (no 11–14px UI roles recorded). Proposed values: */
+  /* UI type roles (G2 accepted, Julie 12/14) */
   --fmt-text-title:       600 16px/22px var(--fmt-font-ui);
   --fmt-text-body:        400 14px/20px var(--fmt-font-ui);
   --fmt-text-label:       500 13px/16px var(--fmt-font-ui);
@@ -80,9 +80,9 @@
 
   /* ---------- Elevation ---------- */
   --fmt-elevation-1: inset 0 0 0 1px var(--fmt-border); /* ck-elevation-1 */
-  --fmt-elevation-badge: 0 1px 2px rgba(11, 17, 30, .24); /* SYSTEM GAP G4 */
+  --fmt-elevation-badge: 0 1px 2px rgba(11, 17, 30, .24); /* G4 accepted, Julie 12/14 */
 
-  /* ---------- Motion (Site · Motion, Stage 7 proposal values, 12/5) ---------- */
+  /* ---------- Motion (Stage 7 values, G5 accepted for Find My Time, Julie 12/14) ---------- */
   --fmt-ease:          cubic-bezier(.4, 0, .2, 1); /* --ss-std, the one curve */
   --fmt-dur-instant:   100ms; /* --dur-instant · press */
   --fmt-dur-fast:      150ms; /* --dur-fast · color, ring, hover */

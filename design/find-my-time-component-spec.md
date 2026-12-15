@@ -1,4 +1,4 @@
-# Find My Time · system design package · v0.3 (2026-12-14)
+# Find My Time · system design package · v0.4 (2026-12-14)
 
 For the Find My Time extension Project. Build happens there; this package is the system.
 Tokens: `find-my-time-tokens.css` (paste as is; components read `--fmt-*` only).
@@ -19,6 +19,7 @@ Scope: proof screens for the 30–60 s video (side panel + Calendly badges). Pop
 | D9 | Best badge rank chip = 14px (`--fmt-size-badge-rank`), eyebrow type role, on-accent on accent (10.73) |
 | D10 | Icons = Iconly Light-outline (Site v2 set): warning, error, chevron. Julie confirmed her license covers this repo (12/14) |
 | D11 | "Not on a booking page" is a warning banner, not an error. Copy: "Find My Time works on Calendly booking pages. Open one in this tab to see your best times." |
+| D12 | G2, G4, G5 accepted as proposed: small UI type roles, badge shadow, Stage 7 motion values (Julie, 12/14) |
 
 ## Locked
 Suggests only, never books. Fully local. Reasons come from rules, not AI. Subtle motion plus a dot loader; reduced motion = fades only, loader shows a static frame.
@@ -115,12 +116,10 @@ Inline the file's markup (don't use `<img>`, it renders black). Set width and he
 - Loader has `role="status"` with the "Checking …" text; dots are `aria-hidden`.
 
 ## SYSTEM GAPs
-- Closed in v0.2: Navy periwinkle values (match Julie's Brand tokens.json, checked 12/14) · G3 space and radius (match tokens.json, checked 12/14) · build gaps 1–5 (fonts, size tokens, badge rank chip, icons spec, not-on-booking-page copy) · G6 icon files (v0.3).
-- [SYSTEM GAP] G2 Missing: UI type roles at 11–14px · Needed for: panel text and badges · Proposed: title 600 16/22, body 400 14/20, label 500 13/16, caption 400 12/16, eyebrow 500 11/14 caps, all system-ui · Fallback: site/eyebrow and site/body at their sm sizes · Proceed with proposed or fallback?
-- [SYSTEM GAP] G4 Missing: a small-element shadow · Needed for: badges on Calendly's white page · Proposed: `0 1px 2px` void at 24% · Fallback: no shadow (badge still passes at 18.87:1) · Proceed with proposed or fallback?
-- [SYSTEM GAP] G5 Missing: confirmation that Stage 7 motion values are live in Site · Motion · Needed for: every duration and easing · Proposed: Stage 7 proposal values (12/5) as used in the token file · Fallback: the same values; only names could change · Proceed with proposed or fallback?
+- Closed in v0.2: Navy periwinkle values (match Julie's Brand tokens.json, checked 12/14) · G3 space and radius (match tokens.json, checked 12/14) · build gaps 1–5 (fonts, size tokens, badge rank chip, icons spec, not-on-booking-page copy) · G6 icon files (v0.3) · G2 type roles, G4 badge shadow, G5 motion values (v0.4). No open gaps.
 
 ## Changelog
+- v0.4 · 2026-12-14: accepted G2 (UI type roles), G4 (badge shadow), G5 (motion values) as proposed. No open system gaps.
 - v0.3 · 2026-12-14: added design/icons/ (danger, close-square, chevron-down) from the site's Iconly set; closes G6.
 - v0.2 · 2026-12-14: system-ui face (no bundled fonts) · size tokens (--fmt-size-*) · Best badge rank chip 14px confirmed · icon spec (Iconly Light-outline, 20px, currentColor) · "not on a booking page" warning copy · button hover uses accent-hover · palette and space/radius values checked against tokens.json · new gap G6 (icon SVG files).
 - v0.1 · 2026-12-14: first package.
