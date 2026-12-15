@@ -2,6 +2,9 @@
 // Look and states follow design/find-my-time-component-spec.md.
 import '../../design/find-my-time-tokens.css';
 import './sidepanel.css';
+import dangerSvg from '../../design/icons/danger.svg?raw';
+import closeSquareSvg from '../../design/icons/close-square.svg?raw';
+import chevronSvg from '../../design/icons/chevron-down.svg?raw';
 import { fmtDay, fmtPick, type Reply, type ScanProgress, type ScanSummary } from '../shared/scan-types';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -34,6 +37,14 @@ async function toTab<T>(msg: object): Promise<T> {
   if (!r) throw new TabError();
   if (!r.ok) throw new Error(r.error);
   return r.data;
+}
+
+// Iconly Light-outline from design/icons/, inlined so currentColor works (spec: Icons).
+function icon(svg: string): HTMLElement {
+  const wrap = h('span', 'icon');
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML = svg; // trusted: our own bundled design files
+  return wrap;
 }
 
 // ---------- DotLoader: 5 × 5 grid clipped to a circle (21 dots), lit in reading order ----------
@@ -117,24 +128,33 @@ function showEmpty(s: ScanSummary) {
   showHidden(s);
 }
 
-function showBanner(kind: 'warning' | 'error', text: string, action: string, onAction: () => void) {
+function showBanner(kind: 'warning' | 'error', text: string, action?: { label: string; run: () => void }) {
   hiddenEl.replaceChildren();
   const box = h('div', `banner ${kind === 'error' ? 'error' : ''}`);
   box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-  const link = h('button', 'link', action);
-  link.type = 'button';
-  link.addEventListener('click', onAction);
-  box.append(h('p', undefined, text), link);
+  const msg = h('div', 'banner-msg');
+  msg.append(icon(kind === 'error' ? closeSquareSvg : dangerSvg), h('p', undefined, text));
+  box.append(msg);
+  if (action) {
+    const link = h('button', 'link', action.label);
+    link.type = 'button';
+    link.addEventListener('click', action.run);
+    box.append(link);
+  }
   stateEl.replaceChildren(box);
 }
 
-const showConnect = () => showBanner('warning', 'Connect a calendar to see your best times.', 'Connect calendar', () => void chrome.runtime.openOptionsPage());
-const showError = (text = "Couldn't read this booking page. Refresh and try again.") => showBanner('error', text, 'Try again', () => void scan());
+const showConnect = () =>
+  showBanner('warning', 'Connect a calendar to see your best times.', { label: 'Connect calendar', run: () => void chrome.runtime.openOptionsPage() });
+const showNotBookingPage = () => showBanner('warning', 'Find My Time works on Calendly booking pages. Open one in this tab to see your best times.');
+const showError = () => showBanner('error', "Couldn't read this booking page. Refresh and try again.", { label: 'Try again', run: () => void scan() });
 
 function showHidden(s: ScanSummary) {
   if (!s.hidden.length) return hiddenEl.replaceChildren();
   const d = h('details', 'hidden-list');
-  d.append(h('summary', undefined, `Why some times are hidden (${s.hidden.length})`));
+  const sum = h('summary');
+  sum.append(h('span', undefined, `Why some times are hidden (${s.hidden.length})`), icon(chevronSvg));
+  d.append(sum);
   const ul = h('ul');
   for (const x of s.hidden) {
     const li = h('li');
@@ -162,7 +182,7 @@ async function scan() {
   try {
     showResults(await toTab<ScanSummary>({ type: 'fmt:scan' }));
   } catch (e) {
-    if (e instanceof TabError) showError('Open a Calendly booking page in this tab, then try again.');
+    if (e instanceof TabError) showNotBookingPage();
     else if (e instanceof Error && /calendar/i.test(e.message) && /connect/i.test(e.message)) showConnect();
     else showError();
   } finally {
