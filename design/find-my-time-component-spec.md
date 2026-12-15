@@ -3,7 +3,7 @@
 For the Find My Time extension Project. Build happens there; this package is the system.
 Tokens: `find-my-time-tokens.css` (paste as is; components read `--fmt-*` only).
 System: JTC · Site v2, Navy periwinkle palette. Dark only. Coral retired.
-Scope: proof screens for the 30–60 s video (side panel + Calendly badges). Popup, options page, fit-map and icons come later.
+Scope: proof screens for the 30–60 s video (side panel + Calendly badges). Popup, options page, fit-map and the extension icon set (16/32/48/128) come later.
 
 ## Decisions (Julie, 12/14)
 | # | Decision |
@@ -117,7 +117,6 @@ Iconly Light-outline, the Site v2 set. Drawn on a 24 grid with a 1.5 line; shown
 - Closed in v0.2: Navy periwinkle values (match Julie's Brand tokens.json, checked 12/14) · G3 space and radius (match tokens.json, checked 12/14) · build gaps 1–5 (fonts, size tokens, badge rank chip, icons spec, not-on-booking-page copy).
 - [SYSTEM GAP] G6 Missing: the 3 Iconly SVG files (the Julie's Brand artifact holds the icon README, not the SVGs) · Needed for: Banner and HiddenList icons · Proposed: export Danger, Close Square and Arrow - Down 2 from Julie's Figma icon file (04_Icons) as 24 × 24 SVG with currentColor, into design/icons/ · Fallback: bar only for Banner, native <details> marker for HiddenList · Proceed with proposed or fallback?
 - [SYSTEM GAP] G2 Missing: UI type roles at 11–14px · Needed for: panel text and badges · Proposed: title 600 16/22, body 400 14/20, label 500 13/16, caption 400 12/16, eyebrow 500 11/14 caps, all system-ui · Fallback: site/eyebrow and site/body at their sm sizes · Proceed with proposed or fallback?
-- [SYSTEM GAP] G3 Missing: Site · Space and radius values (the 12 variables exist in Figma; values aren't recorded in the Stack) · Needed for: padding, gaps, radii · Proposed: read Site · Space and swap values in the token file · Fallback: approved 4-pt scale and radii s 8 / m 16 / pill (10/29), used in v0.1 · Proceed with proposed or fallback?
 - [SYSTEM GAP] G4 Missing: a small-element shadow · Needed for: badges on Calendly's white page · Proposed: `0 1px 2px` void at 24% · Fallback: no shadow (badge still passes at 18.87:1) · Proceed with proposed or fallback?
 - [SYSTEM GAP] G5 Missing: confirmation that Stage 7 motion values are live in Site · Motion · Needed for: every duration and easing · Proposed: Stage 7 proposal values (12/5) as used in the token file · Fallback: the same values; only names could change · Proceed with proposed or fallback?
 
