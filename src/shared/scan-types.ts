@@ -28,7 +28,7 @@ export interface ScanProgress {
 export type ContentMsg =
   | { type: 'fmt:ping' }
   | { type: 'fmt:scan' }
-  | { type: 'fmt:goto'; date: string };
+  | { type: 'fmt:goto'; date: string; start?: number };
 
 export type Reply<T> = { ok: true; data: T } | { ok: false; error: string };
 

@@ -1,9 +1,10 @@
 // Injected only on supported booking hosts (see manifest). Suggests only: never clicks a time or books.
+// Results live in Chrome's side panel; this script draws verdict badges beside the page's time buttons.
 import { defaultSettings, rankSlots, type Settings } from '../engine';
 import type { BusyCache } from '../background/busy-cache';
 import { calendly } from './adapters/calendly';
 import type { SiteAdapter } from './adapters/types';
-import { createPanel } from './overlay';
+import { createBadgeLayer, type BadgeSpec } from './overlay/badges';
 import { goToDate, scanCalendly } from './scan';
 import { summarize } from './summarize';
 import type { ContentMsg, Reply, ScanSummary } from '../shared/scan-types';
@@ -19,7 +20,7 @@ async function loadSettings(): Promise<Settings> {
 
 async function getBusy(): Promise<BusyCache> {
   const r = (await chrome.runtime.sendMessage({ type: 'busy:get' })) as Reply<BusyCache>;
-  if (!r.ok) throw new Error(`${r.error} Open Find My Time settings to connect a calendar.`);
+  if (!r.ok) throw new Error(`${r.error} Connect a calendar in Find My Time options.`);
   return r.data;
 }
 
@@ -27,16 +28,11 @@ async function getBusy(): Promise<BusyCache> {
 const isBookingFrame = () => !!document.querySelector('button[aria-label$="Times available"], [data-container="time-button"]');
 
 if (adapter) {
-  let panel: ReturnType<typeof createPanel> | null = null;
+  const badges = createBadgeLayer();
+  let lastScan: ScanSummary | null = null; // after a scan, "Best 1–3" follow the scan's ranks across days
   let scanning = false;
   let dayBusy = false;
   let again = false;
-
-  const ensurePanel = () =>
-    (panel ??= createPanel({
-      onScan: () => void runScan(),
-      onGoTo: (date) => void goToDate(document, date),
-    }));
 
   const updateDay = async () => {
     if (scanning) return; // the scan moves the page around; redraw once it's done
@@ -46,19 +42,33 @@ if (adapter) {
     }
     dayBusy = true;
     try {
-      if (!isBookingFrame()) return;
-      const p = ensurePanel();
+      if (!isBookingFrame()) return badges.clear();
       const slots = adapter.readVisibleSlots(document);
-      if (!slots.length) return p.setDay({ kind: 'none' });
+      if (!slots.length) return badges.clear();
       const busy = await getBusy();
       const settings = await loadSettings();
       const inRange = slots.filter((s) => s.end <= busy.range.end);
       const result = rankSlots(inRange, busy.busy, settings, { now: Date.now(), pageTimeZone: adapter.readTimeZone(document) });
-      for (const k of result.kept) adapter.annotate(k.slot, { state: k.verdict, reason: k.primary });
-      for (const h of result.hidden) adapter.annotate(h.slot, { state: 'hidden', reason: h.reason });
-      p.setDay({ kind: 'result', result, tz: settings.timeZone, outOfRange: slots.length - inRange.length });
-    } catch (e) {
-      ensurePanel().setDay({ kind: 'message', text: e instanceof Error ? e.message : String(e) });
+      const scanRank = new Map(lastScan?.picks.map((p) => [p.start, p.rank]) ?? []);
+      const specs: BadgeSpec[] = [];
+      for (const k of result.kept) {
+        let state = k.verdict;
+        let rank = k.rank;
+        if (lastScan) {
+          rank = scanRank.get(k.slot.start) as 1 | 2 | 3 | undefined;
+          state = rank ? 'best' : state === 'best' ? 'fits' : state;
+        }
+        adapter.annotate(k.slot, { state, reason: k.primary });
+        specs.push({ el: k.slot.el as HTMLElement, start: k.slot.start, state, rank, reason: k.primary });
+      }
+      for (const x of result.hidden) {
+        adapter.annotate(x.slot, { state: 'hidden', reason: x.reason });
+        specs.push({ el: x.slot.el as HTMLElement, start: x.slot.start, state: 'hidden', reason: x.reason });
+      }
+      specs.sort((a, b) => a.start - b.start);
+      badges.render(specs.filter((s) => s.el));
+    } catch {
+      badges.clear(); // the side panel explains errors; the page stays clean
     } finally {
       dayBusy = false;
       if (again) {
@@ -69,35 +79,41 @@ if (adapter) {
   };
 
   const progress = (done: number, total: number, date: string) => {
-    ensurePanel().setScan({ kind: 'scanning', progress: { done, total, date } });
     chrome.runtime.sendMessage({ type: 'fmt:scan-progress', done, total, date }).catch(() => {});
   };
 
   async function runScan(): Promise<ScanSummary> {
     if (scanning) throw new Error('A check is already running.');
     scanning = true;
-    const p = ensurePanel();
+    badges.clear();
     try {
       progress(0, 0, '');
       const [busy, settings] = await Promise.all([getBusy(), loadSettings()]);
       const now = Date.now();
       const scan = await scanCalendly(document, { days: SCAN_DAYS, now, onProgress: progress });
+      // Days were listed as open but none could be read: the page changed or didn't load.
+      if (!scan.datesChecked.length && scan.datesFailed.length) throw new Error("Couldn't read this booking page.");
       const pageTz = adapter!.readTimeZone(document);
       const inRange = scan.slots.filter((s) => s.end <= busy.range.end);
       const result = rankSlots(inRange, busy.busy, settings, { now, pageTimeZone: pageTz });
       const summary = summarize(result, settings.timeZone, pageTz, scan.datesChecked.length, scan.datesFailed.length);
-      p.setScan({ kind: 'done', summary });
+      lastScan = summary;
       // No day was open before the check, so open the top pick's day instead of a random last one.
       if (!scan.startedOn && summary.picks[0]) await goToDate(document, summary.picks[0].date);
       return summary;
-    } catch (e) {
-      const text = e instanceof Error ? e.message : String(e);
-      p.setScan({ kind: 'error', text });
-      throw e;
     } finally {
       scanning = false;
       void updateDay();
     }
+  }
+
+  async function goTo(date: string, start?: number) {
+    const ok = await goToDate(document, date);
+    if (ok && start !== undefined) {
+      await updateDay();
+      badges.pulse(start);
+    }
+    return ok;
   }
 
   chrome.runtime.onMessage.addListener((m: ContentMsg, _sender, sendResponse) => {
@@ -113,7 +129,7 @@ if (adapter) {
       case 'fmt:scan':
         return reply(runScan());
       case 'fmt:goto':
-        return reply(goToDate(document, m.date));
+        return reply(goTo(m.date, m.start));
       default:
         return false;
     }

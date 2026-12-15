@@ -2,20 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
     <title>Find My Time</title>
   </head>
-  <body style="font: 14px/1.45 system-ui, sans-serif; margin: 12px">
-    <h1 style="font-size: 16px; margin: 0 0 8px">Find My Time</h1>
-    <button id="scan" style="font: inherit; padding: 6px 10px">Find my best 3 · next 2 weeks</button>
-    <p id="status" role="status"></p>
-    <ol id="picks"></ol>
-    <p id="counts"></p>
-    <details id="hidden-wrap" hidden>
-      <summary>Why some times are hidden</summary>
-      <ul id="hidden"></ul>
-    </details>
-    <div id="warnings"></div>
-    <p style="color: #666; font-size: 12px">Suggestions only. You pick and book. Your calendar never leaves this browser.</p>
+  <body>
+    <main class="panel">
+      <header class="header">
+        <h1 class="title">Find My Time</h1>
+        <p class="cal-line" id="cal-line"></p>
+      </header>
+      <button class="primary" id="scan" type="button">Find my best 3 · next 2 weeks</button>
+      <section id="state" aria-live="polite"></section>
+      <section id="hidden"></section>
+      <footer class="footer">Suggestions only. You pick and book.</footer>
+    </main>
     <script type="module" src="./sidepanel.ts"></script>
   </body>
 </html>
