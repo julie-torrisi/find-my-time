@@ -1,0 +1,40 @@
+/* VerdictBadge on the booking page. --fmt-* tokens only (design package v0.4). */
+:host { all: initial; }
+.layer { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.badge {
+  position: absolute; display: inline-flex; align-items: center; gap: var(--fmt-space-1);
+  height: var(--fmt-size-badge); padding: 0 var(--fmt-space-2); border: 0; margin: 0;
+  background: var(--fmt-badge-surface); color: var(--fmt-badge-text);
+  border-radius: var(--fmt-radius-s); box-shadow: var(--fmt-elevation-badge);
+  font: 500 12px/16px var(--fmt-font-ui); white-space: nowrap; cursor: default;
+  animation: fmt-reveal var(--fmt-dur-std) var(--fmt-ease) both;
+  animation-delay: calc(var(--fmt-stagger) * var(--i, 0));
+}
+/* minimum hit area around the badge */
+.badge::before { content: ""; position: absolute; inset: calc((var(--fmt-size-badge) - var(--fmt-size-badge-hit)) / 2); }
+.badge:focus-visible { outline: var(--fmt-size-focus-ring) solid var(--fmt-focus-ring); outline-offset: var(--fmt-size-focus-ring); }
+.dot { width: var(--fmt-size-verdict-dot); height: var(--fmt-size-verdict-dot); border-radius: var(--fmt-radius-pill); flex: none; }
+.badge[data-v="fits"] .dot { background: var(--fmt-verdict-fits); }
+.badge[data-v="tight"] .dot { background: var(--fmt-verdict-tight); }
+.badge[data-v="hidden"] .dot { background: var(--fmt-verdict-hidden); }
+.num {
+  min-width: var(--fmt-size-badge-rank); height: var(--fmt-size-badge-rank); border-radius: var(--fmt-radius-pill);
+  background: var(--fmt-verdict-best); color: var(--fmt-on-accent);
+  font: var(--fmt-text-eyebrow); font-variant-numeric: var(--fmt-numeric);
+  display: grid; place-items: center;
+}
+.badge.pulse { animation: fmt-pulse var(--fmt-dur-flow) var(--fmt-ease) 1; }
+.tip {
+  position: absolute; max-width: var(--fmt-size-tooltip-max); padding: var(--fmt-space-2) var(--fmt-space-3);
+  background: var(--fmt-badge-surface); color: var(--fmt-badge-text);
+  border-radius: var(--fmt-radius-s); box-shadow: var(--fmt-elevation-badge);
+  font: 400 13px/16px var(--fmt-font-ui); white-space: normal; width: max-content;
+  opacity: 0; pointer-events: none; transition: opacity var(--fmt-dur-fast) var(--fmt-ease);
+}
+.tip.show { opacity: 1; }
+@keyframes fmt-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes fmt-pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fmt-reveal { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fmt-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+}
