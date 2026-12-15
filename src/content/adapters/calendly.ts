@@ -150,19 +150,9 @@ export function prevMonthButton(doc: Document): HTMLButtonElement | null {
   return b && !b.disabled ? b : null;
 }
 
-// Debug marking: plain outlines + hover reason. Styled later with the Cadence kit.
-const OUTLINE: Record<Verdict['state'], string> = {
-  best: '3px solid #1a7f37',
-  fits: '2px solid #8c959f',
-  tight: '2px dashed #bf8700',
-  hidden: '2px dashed #cf222e',
-};
-
+// Marks the page's own button with its verdict as a data attribute only. The visible badge is drawn
+// in Find My Time's own layer (content/overlay/badges.ts), so the page's styles are never changed.
 export function markSlot(el: HTMLElement | undefined, v: Verdict): void {
   if (!el) return;
-  el.style.outline = OUTLINE[v.state];
-  el.style.outlineOffset = '2px';
-  el.style.opacity = v.state === 'hidden' ? '0.45' : '';
-  if (v.reason) el.title = `find-my-time: ${v.reason}`;
   el.dataset.fmtVerdict = v.state;
 }
