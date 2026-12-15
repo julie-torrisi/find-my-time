@@ -1,4 +1,4 @@
-# Find My Time · system design package · v0.2 (2026-12-14)
+# Find My Time · system design package · v0.3 (2026-12-14)
 
 For the Find My Time extension Project. Build happens there; this package is the system.
 Tokens: `find-my-time-tokens.css` (paste as is; components read `--fmt-*` only).
@@ -101,11 +101,12 @@ On raised, radius `--fmt-radius-s`, padding `--fmt-space-3`, left `--fmt-size-ba
 
 ### Icons
 Iconly Light-outline, the Site v2 set. Drawn on a 24 grid with a 1.5 line; shown at `--fmt-size-icon` (20px, the smallest allowed). Inline SVG, `fill`/`stroke` = `currentColor`, colored `--fmt-text-primary` (Site v2 rule: icons are white on dark, never status-colored; the status color lives on the bar). Decorative next to text, so `aria-hidden="true"`.
-| Use | Iconly icon (name unchecked) | Where |
+| Use | File (checked 12/14, from julietorrisi-site img/icons) | Where |
 |---|---|---|
-| Warning | Danger (triangle) | Banner, warning |
-| Error | Close Square | Banner, error |
-| Chevron | Arrow - Down 2 | HiddenList header |
+| Warning | `design/icons/danger.svg` | Banner, warning |
+| Error | `design/icons/close-square.svg` | Banner, error |
+| Chevron | `design/icons/chevron-down.svg` | HiddenList header |
+Inline the file's markup (don't use `<img>`, it renders black). Set width and height to `--fmt-size-icon`; keep the 24 viewBox and the 1.5px stroke as drawn.
 
 ## Accessibility
 - Every interactive target is 44px tall in the panel (badges are 20px on the host page but get a 24 × 24 minimum hit area).
@@ -114,13 +115,13 @@ Iconly Light-outline, the Site v2 set. Drawn on a 24 grid with a 1.5 line; shown
 - Loader has `role="status"` with the "Checking …" text; dots are `aria-hidden`.
 
 ## SYSTEM GAPs
-- Closed in v0.2: Navy periwinkle values (match Julie's Brand tokens.json, checked 12/14) · G3 space and radius (match tokens.json, checked 12/14) · build gaps 1–5 (fonts, size tokens, badge rank chip, icons spec, not-on-booking-page copy).
-- [SYSTEM GAP] G6 Missing: the 3 Iconly SVG files (the Julie's Brand artifact holds the icon README, not the SVGs) · Needed for: Banner and HiddenList icons · Proposed: export Danger, Close Square and Arrow - Down 2 from Julie's Figma icon file (04_Icons) as 24 × 24 SVG with currentColor, into design/icons/ · Fallback: bar only for Banner, native <details> marker for HiddenList · Proceed with proposed or fallback?
+- Closed in v0.2: Navy periwinkle values (match Julie's Brand tokens.json, checked 12/14) · G3 space and radius (match tokens.json, checked 12/14) · build gaps 1–5 (fonts, size tokens, badge rank chip, icons spec, not-on-booking-page copy) · G6 icon files (v0.3).
 - [SYSTEM GAP] G2 Missing: UI type roles at 11–14px · Needed for: panel text and badges · Proposed: title 600 16/22, body 400 14/20, label 500 13/16, caption 400 12/16, eyebrow 500 11/14 caps, all system-ui · Fallback: site/eyebrow and site/body at their sm sizes · Proceed with proposed or fallback?
 - [SYSTEM GAP] G4 Missing: a small-element shadow · Needed for: badges on Calendly's white page · Proposed: `0 1px 2px` void at 24% · Fallback: no shadow (badge still passes at 18.87:1) · Proceed with proposed or fallback?
 - [SYSTEM GAP] G5 Missing: confirmation that Stage 7 motion values are live in Site · Motion · Needed for: every duration and easing · Proposed: Stage 7 proposal values (12/5) as used in the token file · Fallback: the same values; only names could change · Proceed with proposed or fallback?
 
 ## Changelog
+- v0.3 · 2026-12-14: added design/icons/ (danger, close-square, chevron-down) from the site's Iconly set; closes G6.
 - v0.2 · 2026-12-14: system-ui face (no bundled fonts) · size tokens (--fmt-size-*) · Best badge rank chip 14px confirmed · icon spec (Iconly Light-outline, 20px, currentColor) · "not on a booking page" warning copy · button hover uses accent-hover · palette and space/radius values checked against tokens.json · new gap G6 (icon SVG files).
 - v0.1 · 2026-12-14: first package.
 
