@@ -13,6 +13,7 @@ export default defineConfig({
       input: {
         popup: resolve(import.meta.dirname, 'src/popup/popup.html'),
         options: resolve(import.meta.dirname, 'src/options/options.html'),
+        sidepanel: resolve(import.meta.dirname, 'src/sidepanel/sidepanel.html'),
         background: resolve(import.meta.dirname, 'src/background/index.ts'),
       },
       output: {

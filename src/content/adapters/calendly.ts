@@ -1,6 +1,8 @@
 // Calendly adapter. Reads only what's rendered on screen: the selected date and the time buttons.
 // Never clicks a time, "Next" or "Confirm".
-// ⚠️ Built without real saved pages: date comes from the ?date= URL param, else the visible date heading.
+// Checked Dec 14, 2026 against a live Calendly page: the selected date is in ?date=, time buttons are
+// [data-container="time-button"] with data-start-time, date cells carry aria-labels like
+// "Tuesday, December 15 - Times available", and the zone shows in #timezone-field.
 import type { Slot, Verdict } from '../../engine/types';
 import { zonedToUtc } from '../../engine/time';
 import type { SiteAdapter } from './types';
@@ -23,6 +25,15 @@ export function readSelectedDate(doc: Document, url: URL, now = new Date()): str
   return null;
 }
 
+/** The date in the heading above the time list. It updates once the new day's times are drawn. */
+export function readHeadingDate(doc: Document, now = new Date()): string | null {
+  for (const el of doc.querySelectorAll('h1, h2, h3, h4, [role="heading"]')) {
+    const d = parseDateHeading(el.textContent ?? '', now);
+    if (d) return d;
+  }
+  return null;
+}
+
 export function readDurationMin(doc: Document): number {
   const scope = doc.querySelector('[data-container="details"], [data-component="event-type-details"], main') ?? doc.body;
   return parseDuration(scope?.textContent ?? '') ?? 30;
@@ -30,6 +41,15 @@ export function readDurationMin(doc: Document): number {
 
 export function findTimeButtons(doc: Document): { el: HTMLElement; minutes: number }[] {
   const out: { el: HTMLElement; minutes: number }[] = [];
+  const tagged = doc.querySelectorAll<HTMLElement>('[data-container="time-button"]');
+  if (tagged.length) {
+    for (const el of tagged) {
+      const minutes = parseTimeText(el.dataset.startTime ?? el.textContent ?? '');
+      if (minutes !== null) out.push({ el, minutes });
+    }
+    return out;
+  }
+  // Fallback if Calendly drops the data attribute: any button whose whole text is a time.
   for (const el of doc.querySelectorAll<HTMLElement>('button, [role="button"]')) {
     const minutes = parseTimeText(el.textContent ?? '');
     if (minutes !== null) out.push({ el, minutes });
@@ -41,8 +61,7 @@ export const calendly: SiteAdapter = {
   id: 'calendly',
   matches: (url) => /(^|\.)calendly\.com$/.test(url.hostname),
   mode: () => 'slot-picker',
-  // Calendly shows times in the visitor's browser zone unless they change it. ⚠️ unchecked
-  readTimeZone: () => browserTz(),
+  readTimeZone: (doc) => readPageTimeZone(doc) ?? browserTz(),
   readVisibleSlots(doc) {
     const date = readSelectedDate(doc, new URL(doc.location?.href ?? 'https://calendly.com/'));
     if (!date) return [];
@@ -77,6 +96,59 @@ export const calendly: SiteAdapter = {
     markSlot(slot.el as HTMLElement | undefined, verdict);
   },
 };
+
+// Calendly's zone picker shows names like "Eastern Time - US & Canada (8:56 pm)".
+// The common ones map to IANA zones; anything else falls back to the browser's zone.
+const ZONE_LABELS: [RegExp, string][] = [
+  [/^eastern time/i, 'America/New_York'],
+  [/^central time/i, 'America/Chicago'],
+  [/^mountain time/i, 'America/Denver'],
+  [/^arizona/i, 'America/Phoenix'],
+  [/^pacific time/i, 'America/Los_Angeles'],
+  [/^alaska/i, 'America/Anchorage'],
+  [/^hawaii/i, 'Pacific/Honolulu'],
+  [/^(uk|united kingdom|london)/i, 'Europe/London'],
+  [/^central european/i, 'Europe/Paris'],
+];
+
+export function zoneFromLabel(label: string): string | null {
+  const t = label.replace(/\(.*?\)/g, '').trim();
+  for (const [re, zone] of ZONE_LABELS) if (re.test(t)) return zone;
+  return null;
+}
+
+export function readPageTimeZone(doc: Document): string | null {
+  const el = doc.querySelector('#timezone-field, [name="Timezone dropdown button"]');
+  return el ? zoneFromLabel(el.textContent ?? '') : null;
+}
+
+export interface OpenDate {
+  date: string; // YYYY-MM-DD
+  el: HTMLButtonElement;
+}
+
+/** Date cells Calendly marks "Times available" in the month on screen. */
+export function listOpenDates(doc: Document, now = new Date()): OpenDate[] {
+  const out: OpenDate[] = [];
+  for (const el of doc.querySelectorAll<HTMLButtonElement>('button[aria-label]')) {
+    const label = el.getAttribute('aria-label') ?? '';
+    // The selected date shows as disabled but still says "Times available", so keep it.
+    if (!/-\s*times available\s*$/i.test(label) || /no times available/i.test(label)) continue;
+    const date = parseDateHeading(label, now);
+    if (date) out.push({ date, el });
+  }
+  return out;
+}
+
+export function nextMonthButton(doc: Document): HTMLButtonElement | null {
+  const b = doc.querySelector<HTMLButtonElement>('button[aria-label="Go to next month"]');
+  return b && !b.disabled ? b : null;
+}
+
+export function prevMonthButton(doc: Document): HTMLButtonElement | null {
+  const b = doc.querySelector<HTMLButtonElement>('button[aria-label="Go to previous month"]');
+  return b && !b.disabled ? b : null;
+}
 
 // Debug marking: plain outlines + hover reason. Styled later with the Cadence kit.
 const OUTLINE: Record<Verdict['state'], string> = {
